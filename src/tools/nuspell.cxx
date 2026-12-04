@@ -238,6 +238,14 @@ auto process_line_utf8_input_enc(const Dictionary& dic, const string& line,
 		auto typ = ubrkiter->getRuleStatus();
 		if (is_word_break(typ)) {
 			auto word = string_view(line).substr(prev, i - prev);
+			// The word break leaves out the period of abbreviations
+			// like "e.g.", but the dictionary has them with it.
+			if (size_t(i) < line.size() && line[i] == '.') {
+				auto abbr = string_view(line).substr(
+				    prev, i - prev + 1);
+				if (!dic.spell(word) && dic.spell(abbr))
+					word = abbr;
+			}
 			if (is_utf8_out)
 				process_word_utf8_output_enc(dic, word,
 				                             suggestions, out);
@@ -280,6 +288,11 @@ auto process_line_any_input_enc(const Dictionary& dic, const string& line,
 			auto uword = uline.tempSubStringBetween(prev, i);
 			u8word.clear();
 			uword.toUTF8String(u8word);
+			// Check abbreviations with their period, see
+			// process_line_utf8_input_enc().
+			if (i < uline.length() && uline[i] == u'.' &&
+			    !dic.spell(u8word) && dic.spell(u8word + '.'))
+				u8word += '.';
 			/* auto enc_word = string_view(line).substr(
 			    orig_prev, orig_i - orig_prev); */
 
