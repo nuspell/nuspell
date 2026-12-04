@@ -44,3 +44,18 @@ phone.sug
 utf8_nonbmp.sug
 
 PROPERTIES WILL_FAIL TRUE)
+
+if (BUILD_TOOLS)
+	# The CLI must check abbreviations like "e.g." with their period.
+	foreach(enc UTF-8 ISO-8859-1)
+		add_test(
+			NAME cli_abbreviation_${enc}
+			COMMAND nuspell-exe
+			        -d ${CMAKE_CURRENT_SOURCE_DIR}/cli/abbreviation.dic
+			        --input-encoding=${enc}
+			        ${CMAKE_CURRENT_SOURCE_DIR}/cli/abbreviation.txt)
+		set_tests_properties(cli_abbreviation_${enc} PROPERTIES
+			PASS_REGULAR_EXPRESSION "\\* OK"
+			FAIL_REGULAR_EXPRESSION "Wrong")
+	endforeach()
+endif()
